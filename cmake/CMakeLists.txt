@@ -118,6 +118,9 @@ if(WIN32)
     if(LLAMA_BACKEND STREQUAL "HIP")
         # GPU passes ignore the Windows export attributes needed by libllama.
         target_compile_options(ggml-hip PRIVATE "SHELL:-Xarch_device -Wno-ignored-attributes")
+        # Windows refuses a DLL over 0x77000000 bytes, which libllama passes with
+        # every GPU target's kernels uncompressed.
+        target_compile_options(ggml-hip PRIVATE --offload-compress)
     endif()
     set_target_properties(llama PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
     # CMake's automatic exports truncate MSVC PCH symbols to "__".
